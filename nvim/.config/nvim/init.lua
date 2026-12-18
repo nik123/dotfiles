@@ -12,15 +12,30 @@ vim.opt.splitbelow = true
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 
--- %f - relative filename
--- %h%m%r - help/modified/readonly flags
--- %= - right-align everything after that
--- %l:%c - line:column
--- %P - percentage through file
--- vim.o.statusline = "%f %h%m%r%=%y %l:%c %P"
+-- Enable global status line, i.e. single status line for all buffers
+vim.o.laststatus = 3
 
-local ok = pcall(vim.cmd.colorscheme, "sorbet")
-if not ok then
+-- disable cursor line highlighting everywhere except active buffer
+-- Helps differentiate active buffer with global status line
+local toggle_cursor = vim.api.nvim_create_augroup("ToggleCursorLine", { clear = true })
+
+vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
+  group = toggle_cursor,
+  callback = function()
+    vim.opt_local.cursorline = true
+  end,
+})
+vim.api.nvim_create_autocmd("WinLeave", {
+  group = toggle_cursor,
+  callback = function()
+    vim.opt_local.cursorline = false
+  end,
+})
+
+-- Vim configuration
+
+local sorbet_ok = pcall(vim.cmd.colorscheme, "sorbet")
+if not sorbet_ok then
   vim.notify("Colorscheme 'sorbet' not found, falling back to default", vim.log.levels.INFO)
   vim.cmd.colorscheme("desert")  -- or "habamax", "desert", etc — any built-in
 end
