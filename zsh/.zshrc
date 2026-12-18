@@ -36,7 +36,9 @@ bindkey '^[[1;5D' backward-word # Ctrl+Left
 bindkey "^[[3~" delete-char  # del
 
 # Optional: vim alias for nvim
-# alias vim="nvim"
+if nvim --version >/dev/null 2>&1; then
+  alias vim=nvim
+fi
 
 # ~/.local/bin for binaries installed by 'uv install tools <something>
 export PATH="$PATH:$HOME/.local/bin"
